@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { urlConfig } from '../../config';
+import { useAppContext } from '../../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import './RegisterPage.css';
 
 function RegisterPage() {
@@ -7,8 +10,51 @@ function RegisterPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
+    // Step 1 - Task 4: Include a state for error message
+    const [showerr, setShowerr] = useState('');
+
+    // Step 1 - Task 5: Create local variables for navigate and setIsLoggedIn
+    const navigate = useNavigate();
+    const { setIsLoggedIn } = useAppContext();
+
     const handleRegister = async () => {
-        console.log("Register invoked");
+        try {
+            const response = await fetch(`${urlConfig.backendUrl}/api/auth/register`, {
+                // Step 1 - Task 6: Set method
+                method: 'POST',
+                // Step 1 - Task 7: Set headers
+                headers: {
+                    'content-type': 'application/json',
+                },
+                // Step 1 - Task 8: Set body to send user details
+                body: JSON.stringify({
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: email,
+                    password: password,
+                }),
+            });
+
+            // Step 2 - Task 1: Access data coming from fetch API
+            const json = await response.json();
+            console.log('json data', json);
+
+            // Step 2 - Task 2, 3, 4: Set user details, logged-in state, and navigate
+            if (json.authtoken) {
+                sessionStorage.setItem('auth-token', json.authtoken);
+                sessionStorage.setItem('name', firstName);
+                sessionStorage.setItem('email', json.email);
+                setIsLoggedIn(true);
+                navigate('/app');
+            }
+
+            // Step 2 - Task 5: Set an error message if the registration fails
+            if (json.error) {
+                setShowerr(json.error);
+            }
+        } catch (e) {
+            console.log('Error fetching details: ' + e.message);
+        }
     };
 
     return (
@@ -18,40 +64,42 @@ function RegisterPage() {
                     <div className="register-card p-4 border rounded">
                         <h2 className="text-center mb-4 font-weight-bold">Register</h2>
 
-                        <div className="mb-4">
-                            <label htmlFor="firstName" className="form-label">FirstName</label>
+                        <div className="mb-3">
+                            <label htmlFor="firstName" className="form-label">First Name</label>
                             <input
                                 id="firstName"
                                 type="text"
                                 className="form-control"
-                                placeholder="Enter your firstName"
+                                placeholder="Enter your first name"
                                 value={firstName}
                                 onChange={(e) => setFirstName(e.target.value)}
                             />
                         </div>
 
-                        <div className="mb-4">
-                            <label htmlFor="lastName" className="form-label">LastName</label>
+                        <div className="mb-3">
+                            <label htmlFor="lastName" className="form-label">Last Name</label>
                             <input
                                 id="lastName"
                                 type="text"
                                 className="form-control"
-                                placeholder="Enter your lastName"
+                                placeholder="Enter your last name"
                                 value={lastName}
                                 onChange={(e) => setLastName(e.target.value)}
                             />
                         </div>
 
-                        <div className="mb-4">
+                        <div className="mb-3">
                             <label htmlFor="email" className="form-label">Email</label>
                             <input
                                 id="email"
-                                type="email"
+                                type="text"
                                 className="form-control"
                                 placeholder="Enter your email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                             />
+                            {/* Step 2 - Task 6: Display error message to end user */}
+                            <div className="text-danger">{showerr}</div>
                         </div>
 
                         <div className="mb-4">
